@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Harvest Simulator</title>
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		html, body {
+			width: 100%;
+			height: 100%;
+			background: #1a472a;
+			overflow: hidden;
+		}
+		#gameFrame {
+			width: 100%;
+			height: 100%;
+			border: none;
+			display: block;
+		}
+		#loader {
+			position: fixed;
+			inset: 0;
+			background: #1a472a;
+			color: #fff;
+			display: grid;
+			place-items: center;
+			z-index: 999;
+			font-family: Arial;
+		}
+	</style>
+	<script>
+		// 1. Poki SDK fake - saare functions mock
+		window.pokiSDK = {
+			init: () => Promise.resolve(),
+			gameLoadingStart: () => {},
+			gameLoadingProgress: () => {},
+			gameLoadingFinished: () => {
+				document.getElementById('loader').style.display = 'none';
+			},
+			commercialBreak: () => Promise.resolve(),
+			rewardedBreak: () => Promise.resolve(),
+			gameplayStart: () => {},
+			gameplayStop: () => {},
+			happyTime: () => {},
+			setDebug: () => {},
+			getLanguage: () => 'en'
+		};
+		
+		// 2. Saare Poki globals null
+		window.user = null;
+		window.session = null;
+		window.context = { page: { id: 31560, type: "game" } };
+		window.pokiGTM = [];
+		window.dataLayer = [];
+		window.googletag = { cmd: [], pubads: () => ({ setTargeting: () => {}, refresh: () => {} }) };
+		window.pbjs = { que: [] };
+		window.tracker = [];
+		window.pokiBotScore = 0;
+		window.pokiBotVerified = true;
+		
+		// 3. Poki server/ads block
+		const blockDomains = ['poki.com', 'poki.io', 'api.poki', 'poki-cdn', 'poki-gdn', 'googlesyndication', 'doubleclick'];
+		
+		window.fetch = new Proxy(window.fetch, {
+			apply(target, thisArg, args) {
+				const
